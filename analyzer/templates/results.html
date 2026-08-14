@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Forensic Investigation Results</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+        }
+
+        .header {
+            background: #111827;
+            color: white;
+            padding: 25px 40px;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .section h2 {
+            margin-top: 0;
+            color: #1e293b;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .summary-number {
+            font-size: 38px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .finding-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .finding {
+            background: #f8fafc;
+            border-left: 5px solid #2563eb;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .finding-title {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .finding-value {
+            font-size: 17px;
+            font-weight: bold;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #fee2e2;
+            color: #991b1b;
+            font-weight: bold;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 30px;
+        }
+
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 700px) {
+
+            .finding-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="header">
+
+    <h1>Network Forensics & Incident Reconstruction</h1>
+
+    <p>
+        PCAP-based forensic investigation dashboard
+    </p>
+
+</div>
+
+
+<div class="container">
+
+
+    <!-- ================================= -->
+    <!-- PCAP SUMMARY -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Investigation Summary</h2>
+
+        <p>Total packets analyzed:</p>
+
+        <div class="summary-number">
+            {{ total_packets }}
+        </div>
+
+        <p>
+            The uploaded PCAP file was successfully processed
+            using the Scapy packet analysis engine.
+        </p>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- INFECTED HOST -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Identified Windows Client</h2>
+
+        <div class="finding-grid">
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    IP Address
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.ip_address }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    MAC Address
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.mac_address }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Hostname
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.hostname }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    User Account
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.user_account }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Full Name
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.full_name }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Domain / Realm
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.realm }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- KERBEROS -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Kerberos Authentication Evidence</h2>
+
+        <div class="finding-grid">
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    User Principal
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.user_account }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Realm
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.realm }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Service
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.kerberos_service }}
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- SAMR -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>SAMR User Enumeration Evidence</h2>
+
+        <div class="finding-grid">
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Request
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.samr_request }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Information Class
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.samr_information }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <p>
+            The SAMR traffic provided information associated with
+            the Windows user account identified during the investigation.
+        </p>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- NBNS -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>NetBIOS Name Service Evidence</h2>
+
+        <div class="finding-grid">
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Domain / Computer Name
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.nbns_domain }}
+                </div>
+
+            </div>
+
+
+            <div class="finding">
+
+                <div class="finding-title">
+                    Browser Services
+                </div>
+
+                <div class="finding-value">
+                    {{ findings.nbns_browser }}
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- SOURCE IP -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Top Source IP Addresses</h2>
+
+        <table>
+
+            <tr>
+                <th>Rank</th>
+                <th>Source IP</th>
+                <th>Packet Count</th>
+            </tr>
+
+            {% for ip, count in source_ips %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+
+                <td>{{ ip }}</td>
+
+                <td>{{ count }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- DESTINATION IP -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Top Destination IP Addresses</h2>
+
+        <table>
+
+            <tr>
+                <th>Rank</th>
+                <th>Destination IP</th>
+                <th>Packet Count</th>
+            </tr>
+
+            {% for ip, count in destination_ips %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+
+                <td>{{ ip }}</td>
+
+                <td>{{ count }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- PROTOCOL -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Protocol Analysis</h2>
+
+        <table>
+
+            <tr>
+
+                <th>Protocol</th>
+                <th>Protocol Number</th>
+                <th>Packet Count</th>
+
+            </tr>
+
+            {% for protocol in protocols %}
+
+            <tr>
+
+                <td>
+                    {{ protocol.name }}
+                </td>
+
+                <td>
+                    {{ protocol.number }}
+                </td>
+
+                <td>
+                    {{ protocol.count }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- TCP CONNECTIONS -->
+    <!-- ================================= -->
+
+    <div class="section">
+
+        <h2>Top Network Connections</h2>
+
+        <table>
+
+            <tr>
+
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Packets</th>
+
+            </tr>
+
+            {% for connection in connections %}
+
+            <tr>
+
+                <td>
+                    {{ connection.source }}
+                </td>
+
+                <td>
+                    {{ connection.destination }}
+                </td>
+
+                <td>
+                    {{ connection.count }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- RETURN -->
+    <!-- ================================= -->
+
+    <a href="/" class="back-button">
+        Analyze Another PCAP
+    </a>
+
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,969 @@
+% ============================================================
+% Network Forensics & Incident Reconstruction
+% Project Report
+% ============================================================
+
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+    pdftitle={Network Forensics and Incident Reconstruction},
+    pdfauthor={Project Team}
+}
+
+\definecolor{codegray}{RGB}{245,245,245}
+\definecolor{darkblue}{RGB}{25,55,95}
+
+\lstset{
+    backgroundcolor=\color{codegray},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible
+}
+
+\onehalfspacing
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Network Forensics \& Incident Reconstruction}
+\fancyhead[R]{Project Report}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\chapter}
+  {\normalfont\Huge\bfseries\color{darkblue}}
+  {\thechapter}{1em}{}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{darkblue}}
+  {\thesection}{1em}{}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% TITLE PAGE
+% ------------------------------------------------------------
+
+\begin{titlepage}
+    \centering
+
+    \vspace*{1.2cm}
+
+    {\Large\textbf{Cyber Shakthi Foundation}}\\[0.3cm]
+   
+    {\Huge\bfseries
+    \setlength{\baselineskip}{1.5cm}
+    Network Forensics \& \\[0.5cm]
+    Incident Reconstruction
+    }\\[0.5cm]
+
+    {\Large\textit{PCAP-Based Network Traffic Analysis and Forensic Evidence Correlation}}\\[1.5cm]
+
+    \rule{\textwidth}{0.5pt}\\[0.8cm]
+
+    {\large\textbf{Project Report}}\\[0.5cm]
+
+    % --------------------------------------------------------
+    % PREPARED BY
+    % --------------------------------------------------------
+
+    {\large\textbf{Prepared By}}\\[0.4cm]
+
+    {\large\textbf{Group 33}}\\[0.4cm]
+
+    \begin{tabular}{l}
+        Diya Ann Justine (CSFCX2.O0215)\\
+        Laimy Mariyam Abraham (CSFCX2.00226)\\
+        Vadduri Navya (CSFCX2.O075)\\
+        Dhananjay Kr Shukla (CSFCX2.O0221)
+    \end{tabular}\\[1cm]
+
+    % --------------------------------------------------------
+    % PROJECT DETAILS
+    % --------------------------------------------------------
+
+    \begin{tabular}{ll}
+        \textbf{Project Domain:} & Network Security / Digital Forensics\\
+        \textbf{Primary Tools:} & Wireshark, Python, Scapy, Flask\\
+        \textbf{Input:} & PCAP Network Traffic Capture\\
+        \textbf{Output:} & Forensic Analysis Dashboard\\
+    \end{tabular}
+
+    \vfill
+
+    {\large\textbf{Academic Year 2026}}\\[0.5cm]
+
+\end{titlepage}
+
+% ------------------------------------------------------------
+% DECLARATION
+% ------------------------------------------------------------
+
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+
+We hereby declare that the project titled \textbf{``Network Forensics \& Incident Reconstruction''} is an original academic project carried out for the study of network security and digital forensics. The project focuses on analyzing a captured network traffic file (PCAP), extracting relevant network and authentication artifacts, correlating the evidence, and presenting the findings through a Flask-based forensic analysis dashboard.
+
+The observations presented in this report are based on the supplied packet capture, Wireshark investigation, Scapy-based analysis, and the evidence collected during the investigation.
+
+\vspace{1.5cm}
+
+\noindent
+\textbf{Place:} Palai \hfill
+\textbf{Date:} 14/08/2026 \hfill
+
+% ------------------------------------------------------------
+% ACKNOWLEDGEMENT
+% ------------------------------------------------------------
+
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+
+We would like to express our sincere gratitude to Cyber Shakthi Foundation for providing us with the opportunity and resources to undertake the project titled “Network Forensics & Incident Reconstruction.” The support and facilities provided by the organization played an important role in enabling us to carry out the project successfully.
+
+We are deeply thankful to our project guide and mentors for their valuable guidance, encouragement, and constructive feedback throughout the development of this project. Their technical suggestions helped us gain a better understanding of network forensics, packet analysis, incident reconstruction, and the practical investigation of network traffic.
+
+We are also grateful for the resources and technical environment provided to us, which allowed us to work with tools such as Wireshark, Python, Scapy, and Flask. Working with these technologies provided us with valuable hands-on experience in analyzing PCAP files, identifying network hosts and users, examining authentication protocols, and correlating different sources of forensic evidence.
+
+Finally, we would like to thank everyone who supported and encouraged us directly or indirectly during the completion of this project. This project has been a valuable learning experience that enhanced our technical knowledge, analytical skills, teamwork, and understanding of practical network security and digital forensics.
+
+% ------------------------------------------------------------
+% ABSTRACT
+% ------------------------------------------------------------
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Network traffic contains valuable information that can be used to investigate suspicious activity, identify systems and users, and reconstruct events occurring within a network. However, raw packet captures are difficult to interpret manually when they contain thousands of packets and multiple protocols. This project presents a PCAP-based \textbf{Network Forensics and Incident Reconstruction} system that combines packet-level investigation with automated analysis and web-based visualization.
+
+The investigation begins with a packet capture containing network traffic from a Windows environment. Wireshark is used for detailed protocol-level examination and identification of forensic artifacts, while Python and Scapy are used to automate packet statistics, IP address analysis, protocol analysis, and network connection extraction. A Flask-based web application provides an interface through which an investigator can upload a PCAP file and view the resulting analysis.
+
+During the investigation, the Windows client associated with the primary activity was identified as IP address \texttt{10.2.28.88}, with MAC address \texttt{00:19:d1:b2:4d:ad} and hostname \texttt{DESKTOP-TEYQ2NR}. The associated Windows account was identified as \texttt{brolf}, with the full name \texttt{Becka Rolf}. Additional evidence was obtained from Kerberos, SAMR/DCERPC, and NetBIOS Name Service traffic. The Kerberos evidence included the realm \texttt{EASYAS123} and the \texttt{krbtgt} service, while SAMR traffic included a \texttt{QueryUserInfoRequest} associated with \texttt{UserAllInformation(21)}.
+
+The project demonstrates how packet capture analysis, protocol investigation, evidence correlation, and automated reporting can be combined into a practical network-forensics workflow. The system is intended as an investigative aid and does not automatically establish the exact cause or malware involved in a security incident.
+
+\textbf{Keywords:} Network Forensics, Incident Reconstruction, PCAP, Wireshark, Scapy, Flask, Kerberos, SAMR, NBNS, Windows Network Analysis.
+
+% ------------------------------------------------------------
+% TOC
+% ------------------------------------------------------------
+
+\tableofcontents
+\listoftables
+\newpage
+
+% ============================================================
+% CHAPTER 1
+% ============================================================
+
+\chapter{Introduction}
+
+\section{Background}
+
+Modern computer networks generate large quantities of traffic every second. This traffic contains information about communication endpoints, protocols, authentication mechanisms, services, and user activity. When a security incident occurs, network traffic can therefore serve as an important source of forensic evidence.
+
+Network forensics is the process of capturing, preserving, analyzing, and interpreting network traffic in order to investigate security events. A packet capture (PCAP) provides a historical representation of network communications that can be examined after an event has occurred. Tools such as Wireshark make it possible to inspect individual packets and protocol fields, while programming libraries such as Scapy allow repetitive analysis tasks to be automated.
+
+\section{Problem Statement}
+
+Manual examination of a large PCAP file is time-consuming and can make it difficult to correlate information distributed across different protocols. A single user or workstation may appear in IP traffic, NetBIOS traffic, Kerberos authentication, and Windows RPC communication. These artifacts must be combined to establish a coherent picture of the investigated system.
+
+The problem addressed by this project is therefore the development of a practical system that can:
+
+\begin{enumerate}
+    \item process a captured network traffic file;
+    \item identify important network endpoints;
+    \item analyze protocol and connection statistics;
+    \item correlate network identity with Windows host and user information;
+    \item preserve supporting forensic evidence;
+    \item reconstruct relevant events from the available traffic; and
+    \item present the findings through an accessible web interface.
+\end{enumerate}
+
+\section{Objectives}
+
+The major objectives are:
+
+\begin{itemize}
+    \item To analyze PCAP files using Wireshark and Scapy.
+    \item To identify the principal Windows client involved in the investigated traffic.
+    \item To determine the IP address, MAC address, hostname, and user account associated with the client.
+    \item To correlate the Windows account with the identified full name.
+    \item To investigate Kerberos authentication artifacts.
+    \item To investigate SAMR/DCERPC user-information requests.
+    \item To investigate NetBIOS Name Service information.
+    \item To identify major internal and external network connections.
+    \item To automate basic PCAP analysis using Python.
+    \item To present the investigation through a Flask web dashboard.
+\end{itemize}
+
+\section{Scope}
+
+The project focuses on network-based forensic investigation using a supplied packet capture. It concentrates on endpoint identification, protocol analysis, authentication artifacts, Windows user information, connection analysis, and evidence correlation.
+
+The project does not attempt to perform memory forensics, disk forensics, malware reverse engineering, or endpoint malware identification. Therefore, identifying a workstation and observing suspicious or relevant network activity should not automatically be interpreted as proof of a particular malware family or exact infection mechanism.
+
+% ============================================================
+% CHAPTER 2
+% ============================================================
+
+\chapter{System Requirements and Technologies}
+
+\section{Hardware Requirements}
+
+The system can be implemented on a standard modern personal computer.
+
+\begin{table}[H]
+\centering
+\caption{Hardware Requirements}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Recommended Requirement}\\
+\midrule
+Processor & Intel Core i5 / AMD Ryzen 5 or equivalent\\
+RAM & 8 GB or higher\\
+Storage & Sufficient space for PCAP and evidence files\\
+Operating System & Windows / Linux\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Software Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Software and Tools}
+\begin{tabular}{ll}
+\toprule
+\textbf{Software/Tool} & \textbf{Purpose}\\
+\midrule
+Wireshark & Detailed packet and protocol investigation\\
+Python & Analysis and application development\\
+Scapy & Programmatic packet analysis\\
+Flask & Web application framework\\
+HTML/CSS & Dashboard interface\\
+VS Code & Development environment\\
+Git/GitHub & Version control and project hosting\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Wireshark}
+
+Wireshark is used for interactive packet inspection. During the investigation it was particularly useful for expanding protocol trees and locating fields in Kerberos, SPNEGO, DCERPC/SAMR, NBNS, and other packets.
+
+\section{Scapy}
+
+Scapy is a Python packet manipulation and analysis library. In this project it is used to load the PCAP, count packets, identify source and destination IP addresses, classify IP protocols, and determine high-volume network connections.
+
+\section{Flask}
+
+Flask is a lightweight Python web framework. The Flask application provides a simple interface for uploading a PCAP and displaying the analysis results.
+
+% ============================================================
+% CHAPTER 3
+% ============================================================
+
+\chapter{Methodology}
+
+\section{Overall Workflow}
+
+The project follows the workflow below:
+
+\begin{enumerate}
+    \item Obtain and preserve the original PCAP.
+    \item Load the PCAP into Wireshark.
+    \item Identify the major communicating hosts.
+    \item Investigate protocol-level artifacts.
+    \item Identify the Windows hostname and account.
+    \item Correlate the account with full-name information.
+    \item Examine Kerberos authentication evidence.
+    \item Examine SAMR/DCERPC evidence.
+    \item Examine NBNS evidence.
+    \item Perform automated packet statistics using Scapy.
+    \item Develop a Flask-based forensic dashboard.
+    \item Correlate the collected evidence.
+    \item Prepare the final investigation report.
+\end{enumerate}
+
+\section{Initial PCAP Analysis}
+
+The supplied PCAP contained:
+
+\begin{center}
+\Large\textbf{15,512 packets}
+\end{center}
+
+The initial Scapy analysis counted source and destination IP addresses and identified the principal IP protocols.
+
+\begin{table}[H]
+\centering
+\caption{Observed IP Protocols}
+\begin{tabular}{lll}
+\toprule
+\textbf{Protocol} & \textbf{Number} & \textbf{Packets}\\
+\midrule
+TCP & 6 & 12,544\\
+UDP & 17 & 2,113\\
+ICMP & 1 & 19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Primary Host Identification}
+
+The highest-volume source endpoint identified during the Scapy analysis was:
+
+\begin{center}
+\texttt{10.2.28.88}
+\end{center}
+
+with 7,405 packets observed as the source. The same host also appeared as the destination in 7,268 packets.
+
+The associated MAC address was identified as:
+
+\begin{center}
+\texttt{00:19:d1:b2:4d:ad}
+\end{center}
+
+This endpoint was subsequently correlated with Windows-specific network artifacts.
+
+\section{Hostname Identification}
+
+Several names were observed during the investigation. The most relevant Windows hostname associated with the investigated client was:
+
+\begin{center}
+\texttt{DESKTOP-TEYQ2NR}
+\end{center}
+
+The network environment also contained names such as \texttt{EASYAS123}, \texttt{EASYAS123-DC}, and \texttt{MSHOME}. These names were treated as supporting environmental evidence rather than automatically assigning all of them to the client.
+
+\section{User Account Identification}
+
+Windows-related network traffic was examined to identify an account associated with the investigated system. The account:
+
+\begin{center}
+\texttt{brolf}
+\end{center}
+
+was identified from the available evidence.
+
+\section{Full Name Correlation}
+
+Further SAMR/DCERPC investigation provided user information associated with the account. The full name was identified as:
+
+\begin{center}
+\textbf{Becka Rolf}
+\end{center}
+
+The correlation can therefore be represented as:
+
+\[
+\texttt{10.2.28.88}
+\rightarrow
+\texttt{DESKTOP-TEYQ2NR}
+\rightarrow
+\texttt{brolf}
+\rightarrow
+\texttt{Becka Rolf}
+\]
+
+% ============================================================
+% CHAPTER 4
+% ============================================================
+
+\chapter{Protocol-Level Forensic Investigation}
+
+\section{Kerberos Investigation}
+
+Kerberos packets were identified under the \texttt{KRB5} protocol display in Wireshark. An authentication-related request contained a request body with a client name field.
+
+The relevant values observed were:
+
+\begin{itemize}
+    \item CNameString: \texttt{brolf}
+    \item Realm: \texttt{EASYAS123}
+    \item Service principal components: \texttt{krbtgt}, \texttt{EASYAS123}
+\end{itemize}
+
+The presence of the \texttt{krbtgt} service is consistent with Kerberos ticket-granting operations within the realm.
+
+\section{SPNEGO and GSS-API}
+
+During packet inspection, the authentication exchange was observed through GSS-API and SPNEGO structures. The SPNEGO mechanism list included Kerberos and NTLMSSP-related mechanisms.
+
+This observation helped establish that the traffic belonged to Windows authentication negotiation rather than being an unrelated TCP exchange.
+
+\section{SAMR/DCERPC Investigation}
+
+DCERPC traffic was investigated to identify Windows account information. A SAMR request identified as:
+
+\begin{center}
+\texttt{QueryUserInfoRequest}
+\end{center}
+
+was found. The information level was:
+
+\begin{center}
+\texttt{UserAllInformation(21)}
+\end{center}
+
+The response provided information that allowed the Windows account to be correlated with the full name \textbf{Becka Rolf}.
+
+\section{NBNS Investigation}
+
+NetBIOS Name Service traffic was also examined. Relevant information included:
+
+\begin{itemize}
+    \item \texttt{EASYAS123}
+    \item \texttt{EASYAS123<1d>}
+    \item \texttt{EASYAS123<1e>}
+\end{itemize}
+
+NBNS artifacts provide additional context about Windows network naming and browser-service activity.
+
+% ============================================================
+% CHAPTER 5
+% ============================================================
+
+\chapter{Network Connection Analysis}
+
+\section{Major Internal Connection}
+
+The highest-volume communication pair was:
+
+\begin{center}
+\texttt{10.2.28.2 \leftrightarrow 10.2.28.88}
+\end{center}
+
+with 4,098 packets.
+
+This communication represents a significant internal relationship in the captured traffic and should be considered when reconstructing the network activity of the investigated host.
+
+\section{External Connections}
+
+The investigated Windows client also communicated with several external IP addresses. Major connection pairs included:
+
+\begin{longtable}{lll}
+\caption{Major Network Connections}\\
+\toprule
+\textbf{Source} & \textbf{Destination} & \textbf{Packets}\\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Source} & \textbf{Destination} & \textbf{Packets}\\
+\midrule
+\endhead
+
+10.2.28.88 & 23.64.147.24 & 1268\\
+10.2.28.88 & 23.218.232.148 & 1130\\
+10.2.28.88 & 45.131.214.85 & 550\\
+10.2.28.88 & 150.171.28.11 & 475\\
+10.2.28.88 & 23.192.223.23 & 354\\
+10.2.28.88 & 104.208.203.89 & 302\\
+10.2.28.88 & 23.41.251.53 & 267\\
+10.2.28.88 & 23.192.223.16 & 234\\
+10.2.28.88 & 150.171.27.11 & 158\\
+10.2.28.88 & 52.123.129.14 & 140\\
+10.2.28.88 & 23.60.174.202 & 133\\
+10.2.28.88 & 23.192.223.17 & 127\\
+10.2.28.88 & 52.110.6.19 & 126\\
+10.2.28.88 & 23.192.223.5 & 114\\
+10.2.28.88 & 52.123.250.27 & 103\\
+\bottomrule
+\end{longtable}
+
+The presence of an external connection is not, by itself, evidence of malicious activity. Such connections must be interpreted with protocol, timing, destination ownership, application context, and additional forensic evidence.
+
+% ============================================================
+% CHAPTER 6
+% ============================================================
+
+\chapter{System Design and Implementation}
+
+\section{System Architecture}
+
+The implemented system consists of four primary layers:
+
+\begin{enumerate}
+    \item \textbf{Input Layer:} accepts a PCAP or PCAPNG file.
+    \item \textbf{Analysis Layer:} uses Scapy to parse packets and calculate network statistics.
+    \item \textbf{Application Layer:} uses Flask to process the upload and pass analysis results to the interface.
+    \item \textbf{Presentation Layer:} uses HTML and CSS to display forensic findings.
+\end{enumerate}
+
+\section{Application Workflow}
+
+The web application follows this sequence:
+
+\begin{enumerate}
+    \item The investigator opens the Flask interface.
+    \item A PCAP file is selected.
+    \item Flask receives the uploaded file.
+    \item The file is stored temporarily in the upload directory.
+    \item Scapy reads the packet capture.
+    \item Source and destination IP statistics are calculated.
+    \item IP protocol statistics are calculated.
+    \item Network connection frequencies are calculated.
+    \item The verified investigation findings are passed to the results template.
+    \item The dashboard displays the combined results.
+\end{enumerate}
+
+\section{Core Scapy Analysis}
+
+The application uses Scapy's \texttt{rdpcap()} function to load the captured packets. Source and destination IP addresses are counted using Python's \texttt{Counter} class.
+
+A simplified representation of the analysis is:
+
+\begin{lstlisting}[language=Python]
+packets = rdpcap(filepath)
+
+source_ips = Counter()
+destination_ips = Counter()
+
+for packet in packets:
+    if IP in packet:
+        source_ips[packet[IP].src] += 1
+        destination_ips[packet[IP].dst] += 1
+\end{lstlisting}
+
+The same packet collection is used for protocol and connection analysis.
+
+\section{Web Interface}
+
+The Flask interface contains two main pages:
+
+\begin{itemize}
+    \item \textbf{Upload page:} allows an investigator to select a PCAP file.
+    \item \textbf{Results page:} displays packet statistics, endpoint information, protocol analysis, authentication evidence, and network connections.
+\end{itemize}
+
+% ============================================================
+% CHAPTER 7
+% ============================================================
+
+\chapter{Incident Reconstruction}
+
+\section{Evidence Correlation}
+
+The central objective of the project is not simply to count packets but to correlate multiple independent artifacts.
+
+The evidence correlation can be summarized as follows:
+
+\begin{table}[H]
+\centering
+\caption{Forensic Evidence Correlation}
+\begin{tabular}{p{0.30\textwidth} p{0.58\textwidth}}
+\toprule
+\textbf{Evidence Category} & \textbf{Finding}\\
+\midrule
+Network endpoint & 10.2.28.88\\
+Hardware identity & 00:19:d1:b2:4d:ad\\
+Hostname & DESKTOP-TEYQ2NR\\
+Windows account & brolf\\
+User full name & Becka Rolf\\
+Kerberos realm & EASYAS123\\
+Kerberos service & krbtgt\\
+SAMR request & QueryUserInfoRequest\\
+SAMR information & UserAllInformation(21)\\
+NBNS environment & EASYAS123 / related NetBIOS registrations\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reconstructed Sequence}
+
+Based on the available evidence, the investigation can be described as a sequence of correlated observations:
+
+\begin{enumerate}
+    \item Network traffic identifies \texttt{10.2.28.88} as a highly active local endpoint.
+    \item The MAC address \texttt{00:19:d1:b2:4d:ad} is associated with the endpoint.
+    \item Windows-specific naming traffic provides the hostname \texttt{DESKTOP-TEYQ2NR}.
+    \item Authentication traffic identifies the account \texttt{brolf} and realm \texttt{EASYAS123}.
+    \item Kerberos traffic references the \texttt{krbtgt} service.
+    \item SAMR/DCERPC traffic contains a \texttt{QueryUserInfoRequest}.
+    \item \texttt{UserAllInformation(21)} provides additional account information.
+    \item The account is correlated with the full name \textbf{Becka Rolf}.
+    \item Network connection analysis identifies significant internal and external communications involving the client.
+    \item The combined evidence is presented through the forensic dashboard and supporting evidence documents.
+\end{enumerate}
+
+\section{Incident Assessment}
+
+The investigation successfully establishes the identity of the principal Windows client and associates it with a Windows user account. It also demonstrates authentication and Windows account-related activity within the captured traffic.
+
+However, the available evidence should not be overstated. The current analysis establishes network and user identity correlations, but it does not independently prove a specific malware infection, malware family, initial-access mechanism, or complete attack chain.
+
+Therefore, the appropriate conclusion is that the project reconstructs the observable network activity and identity-related evidence associated with the investigated Windows client.
+
+% ============================================================
+% CHAPTER 8
+% ============================================================
+
+\chapter{Evidence Management}
+
+\section{Evidence Directory}
+
+The project maintains supporting evidence documents for the major findings:
+
+\begin{enumerate}
+    \item Host Identification
+    \item MAC Address
+    \item Hostnames
+    \item User Account
+    \item User Full Name
+    \item Network Connections
+    \item Kerberos Evidence
+    \item SAMR User Evidence
+    \item NBNS Evidence
+    \item Protocol Analysis
+    \item Investigation Summary
+\end{enumerate}
+
+These documents preserve the observations made during the Wireshark investigation and provide supporting material for the reconstructed findings.
+
+\section{Raw PCAP}
+
+The original PCAP should be preserved separately as raw evidence when it is not included in the public GitHub repository. The original capture should not be modified during analysis.
+
+A forensic workflow should preserve the original evidence and perform analysis on a working copy where appropriate.
+
+\section{Evidence Integrity}
+
+For a production forensic investigation, evidence integrity can be strengthened using cryptographic hashes such as SHA-256. A hash can be calculated before analysis and recorded in the investigation documentation. Any later change to the evidence file would result in a different hash.
+
+This project focuses primarily on packet analysis and evidence correlation, but hash-based evidence verification is a recommended enhancement.
+
+% ============================================================
+% CHAPTER 9
+% ============================================================
+
+\chapter{Results}
+
+\section{Overview of Results}
+
+The developed Network Forensics \& Incident Reconstruction system was evaluated using the captured network traffic and the forensic evidence obtained during the investigation. The analysis combined automated packet processing using Python and Scapy with detailed protocol-level investigation using Wireshark. The results provide information about the primary Windows client, associated user account, authentication activity, network protocols, and communication patterns observed in the captured traffic.
+
+A total of \textbf{15,512 packets} were analyzed from the supplied PCAP file. The investigation identified the primary Windows client and correlated its IP address, MAC address, hostname, and Windows user information with evidence obtained from multiple network protocols. In addition, Kerberos, SAMR/DCERPC, NetBIOS Name Service, IP protocol, and network connection information were examined to support the reconstruction of the investigated network activity.
+
+The following sections present the major results obtained during the investigation. Each result is supported by the corresponding screenshot captured during the analysis.
+% ------------------------------------------------------------
+% 9.1 WEB APPLICATION HOMEPAGE
+% ------------------------------------------------------------
+
+\section{Web Application Homepage}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{Homepage.png}
+    \caption{Homepage of the Network Forensics \& Incident Reconstruction System}
+    \label{fig:homepage}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:homepage} shows the homepage of the developed Network Forensics \& Incident Reconstruction web application. The homepage provides the main interface through which an investigator can access the network forensic analysis functionality of the system. It is designed to provide a simple and user-friendly entry point for the investigation process.
+
+The web application was developed using the Flask framework and integrates the Python-based packet analysis functionality implemented using Scapy. Through the application interface, the investigator can provide the required PCAP network capture and initiate the analysis process. The system then processes the captured traffic and presents the extracted information in a structured format, reducing the need to manually perform repetitive packet analysis tasks.
+
+The homepage therefore serves as the starting point of the forensic workflow, connecting the uploaded network traffic with the subsequent analysis modules used for host identification, authentication analysis, protocol examination, network connection analysis, and evidence correlation.
+
+% ------------------------------------------------------------
+% 9.2 IDENTIFIED WINDOWS CLIENT
+% ------------------------------------------------------------
+
+\section{Identified Windows Client}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{identified_windows_client.png}
+    \caption{Identified Windows Client}
+    \label{fig:identified_windows_client}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:identified_windows_client} shows the information obtained for the primary Windows client identified during the investigation. The system was identified using the network traffic and supporting Windows-specific artifacts observed in the PCAP. The primary IP address associated with the client was \texttt{10.2.28.88}, while the corresponding MAC address was identified as \texttt{00:19:d1:b2:4d:ad}. The hostname associated with the system was identified as \texttt{DESKTOP-TEYQ2NR}.
+
+Further investigation of authentication and Windows account-related traffic associated the client with the user account \texttt{brolf}. The account was subsequently correlated with the full name \textbf{Becka Rolf}. The identification of these attributes provides the basic identity of the Windows endpoint and forms the foundation for correlating the remaining forensic evidence.
+
+% ------------------------------------------------------------
+% 9.3 KERBEROS AUTHENTICATION EVIDENCE
+% ------------------------------------------------------------
+
+\section{Kerberos Authentication Evidence}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{kerberos_authentication_evidence.png}
+    \caption{Kerberos Authentication Evidence}
+    \label{fig:kerberos_evidence}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:kerberos_evidence} presents the Kerberos authentication evidence identified in the captured network traffic. The packets were identified under the \texttt{KRB5} protocol in Wireshark. Examination of the Kerberos request body revealed the client principal information, including the \texttt{CNameString} value \texttt{brolf} and the realm \texttt{EASYAS123}.
+
+The service principal information also contained the values \texttt{krbtgt} and \texttt{EASYAS123}. The presence of the \texttt{krbtgt} service is consistent with Kerberos ticket-granting operations within the identified realm. This evidence is important because it provides an independent authentication-related artifact that can be correlated with the Windows user account identified elsewhere in the investigation.
+
+% ------------------------------------------------------------
+% 9.4 SAMR USER ENUMERATION EVIDENCE
+% ------------------------------------------------------------
+
+\section{SAMR User Enumeration Evidence}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{samr_user_enumeration_evidence.png}
+    \caption{SAMR User Enumeration Evidence}
+    \label{fig:samr_evidence}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:samr_evidence} shows the SAMR/DCERPC evidence identified during the investigation. The network traffic contained a \texttt{QueryUserInfoRequest}, which was examined to determine the type of Windows account information being requested. The request was associated with the information level \texttt{UserAllInformation(21)}.
+
+The SAMR evidence provided additional information about the Windows user account and helped establish the relationship between the account name \texttt{brolf} and the corresponding full name \textbf{Becka Rolf}. This protocol-level evidence is particularly useful because it provides Windows account information through network communication and strengthens the correlation between the identified client and user.
+
+% ------------------------------------------------------------
+% 9.5 NETBIOS NAME SERVICE EVIDENCE
+% ------------------------------------------------------------
+
+\section{NetBIOS Name Service Evidence}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{netbios_name_service_evidence.png}
+    \caption{NetBIOS Name Service Evidence}
+    \label{fig:nbns_evidence}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:nbns_evidence} presents the NetBIOS Name Service (NBNS) evidence observed in the packet capture. NBNS traffic was examined to identify Windows network naming information and other NetBIOS-related artifacts present in the captured environment.
+
+The investigation identified the network name \texttt{EASYAS123} along with NetBIOS-related entries such as \texttt{EASYAS123<1d>} and \texttt{EASYAS123<1e>}. These observations provide additional context about the Windows network environment and support the identification of the domain or network naming structure associated with the investigated traffic.
+
+% ------------------------------------------------------------
+% 9.6 TOP SOURCE IP ADDRESSES
+% ------------------------------------------------------------
+
+\section{Top Source IP Addresses}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{top_source_ip_addresses.png}
+    \caption{Top Source IP Addresses}
+    \label{fig:top_source_ips}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:top_source_ips} shows the source IP address statistics generated from the PCAP analysis. The results identify the endpoints that transmitted the highest number of packets during the captured period. The IP address \texttt{10.2.28.88} was the most active source, with \textbf{7,405 packets}, followed by \texttt{10.2.28.2} with \textbf{2,326 packets}.
+
+The high packet count associated with \texttt{10.2.28.88} was an important initial indicator for identifying the primary client involved in the investigation. Additional external source addresses were also observed, including \texttt{23.64.147.24}, \texttt{23.218.232.148}, and \texttt{45.131.214.85}. Source packet frequency alone does not establish malicious activity, but it provides useful information for prioritizing hosts for further forensic investigation.
+
+% ------------------------------------------------------------
+% 9.7 TOP DESTINATION IP ADDRESSES
+% ------------------------------------------------------------
+
+\section{Top Destination IP Addresses}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{top_destination_ip_addresses.png}
+    \caption{Top Destination IP Addresses}
+    \label{fig:top_destination_ips}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:top_destination_ips} presents the destination IP address statistics obtained from the captured traffic. The primary Windows client, \texttt{10.2.28.88}, appeared as the destination for \textbf{7,268 packets}, while \texttt{10.2.28.2} appeared as the destination for \textbf{2,743 packets}. The broadcast address \texttt{10.2.28.255} was also observed with \textbf{497 packets}.
+
+The destination statistics complement the source IP analysis by showing which endpoints received the largest amount of traffic. When source and destination statistics are considered together, they provide a clearer understanding of the communication relationships within the network and help identify the most significant hosts involved in the captured traffic.
+
+% ------------------------------------------------------------
+% 9.8 PROTOCOL ANALYSIS
+% ------------------------------------------------------------
+
+\section{Protocol Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{protocol_analysis.png}
+    \caption{IP Protocol Analysis}
+    \label{fig:protocol_analysis}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:protocol_analysis} shows the distribution of IP protocols identified in the PCAP. The analysis identified three primary IP protocols: TCP, UDP, and ICMP. TCP, represented by protocol number 6, accounted for \textbf{12,544 packets}, making it the dominant protocol in the captured traffic. UDP, represented by protocol number 17, accounted for \textbf{2,113 packets}, while ICMP, represented by protocol number 1, accounted for \textbf{19 packets}.
+
+The protocol distribution provides an overall view of the type of communication present in the capture. The dominance of TCP indicates that a significant portion of the observed traffic involved connection-oriented communication. UDP traffic also played an important role, particularly for network services such as DNS, NetBIOS, and other connectionless protocols.
+
+% ------------------------------------------------------------
+% 9.9 TOP NETWORK CONNECTIONS
+% ------------------------------------------------------------
+
+\section{Top Network Connections}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{top_network_connections.png}
+    \caption{Top Network Connections}
+    \label{fig:top_connections}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:top_connections} shows the major network connections identified from the packet capture. The highest-volume connection was observed between \texttt{10.2.28.2} and \texttt{10.2.28.88}, with \textbf{4,098 packets}. This was the most significant internal communication relationship identified by the connection analysis.
+
+The investigated client \texttt{10.2.28.88} also communicated with several external addresses. Significant connections included \texttt{23.64.147.24} with 1,268 packets, \texttt{23.218.232.148} with 1,130 packets, and \texttt{45.131.214.85} with 550 packets. These connections provide useful information for understanding the communication behaviour of the investigated endpoint. However, the presence or volume of an external connection alone cannot be treated as proof of malicious activity and must be interpreted together with additional forensic evidence.
+
+% ------------------------------------------------------------
+% 9.10 OVERALL RESULT
+% ------------------------------------------------------------
+
+\section{Overall Investigation Result}
+
+The combined results demonstrate that the project was able to transform raw packet-capture data into structured forensic information. The primary Windows client was identified as \texttt{10.2.28.88}, with MAC address \texttt{00:19:d1:b2:4d:ad} and hostname \texttt{DESKTOP-TEYQ2NR}. The associated Windows account was identified as \texttt{brolf}, which was correlated with the full name \textbf{Becka Rolf}.
+
+Multiple independent protocol artifacts supported this identification. Kerberos traffic provided authentication information involving the account \texttt{brolf} and the realm \texttt{EASYAS123}. SAMR/DCERPC traffic provided Windows account information through a \texttt{QueryUserInfoRequest} and \texttt{UserAllInformation(21)}. NBNS traffic provided additional information about the Windows network naming environment.
+
+The automated packet analysis further identified the most active source and destination addresses, the distribution of IP protocols, and the major communication relationships. These results demonstrate the usefulness of combining automated analysis with detailed packet-level investigation when reconstructing network activity.
+
+Overall, the results establish a consistent relationship between the identified network endpoint, Windows host, user account, authentication activity, and network communications. The findings form the primary forensic basis for the incident reconstruction presented in this project.
+% ============================================================
+% CHAPTER 10
+% ============================================================
+
+\chapter{Limitations}
+
+The project has several limitations:
+
+\begin{enumerate}
+    \item The current web application performs automated packet statistics but relies on previously verified investigation findings for some Windows-specific identity fields.
+    \item Encrypted application traffic cannot necessarily be interpreted at the application-content level.
+    \item Network evidence alone may not reveal the complete endpoint state.
+    \item External IP addresses cannot be classified as malicious solely from packet volume.
+    \item The project does not perform malware reverse engineering.
+    \item The project does not perform host-based memory or disk forensics.
+    \item A complete incident timeline would benefit from packet timestamps and additional event correlation.
+\end{enumerate}
+
+% ============================================================
+% CHAPTER 11
+% ============================================================
+
+\chapter{Future Scope}
+
+The system can be extended in several directions.
+
+\section{Automated Windows Artifact Extraction}
+
+Future versions can automatically parse Kerberos, NBNS, SMB, DCERPC, and SAMR fields instead of relying on manually verified findings.
+
+\section{Timeline Reconstruction}
+
+Packet timestamps can be extracted and grouped into a chronological event timeline. This would allow investigators to view when authentication, DNS/NBNS, internal communication, and external connections occurred.
+
+\section{Threat Intelligence Integration}
+
+External IP addresses could be checked against trusted threat-intelligence sources. Such integration should be treated as supporting evidence rather than definitive proof of maliciousness.
+
+\section{Hash-Based Evidence Verification}
+
+The system could automatically calculate SHA-256 hashes for uploaded PCAP files and record them in the investigation report.
+
+\section{Advanced Visualization}
+
+Future versions could include:
+
+\begin{itemize}
+    \item network graphs;
+    \item protocol distribution charts;
+    \item communication timelines;
+    \item endpoint relationship diagrams;
+    \item authentication-flow visualization; and
+    \item suspicious-connection highlighting.
+\end{itemize}
+
+\section{Automated Incident Scoring}
+
+A future version could assign an investigative priority score based on multiple indicators such as unusual connections, authentication anomalies, protocol combinations, and known threat-intelligence matches.
+
+% ============================================================
+% CHAPTER 12
+% ============================================================
+
+\chapter{Conclusion}
+
+This project demonstrates a practical approach to network forensic investigation and incident reconstruction using packet capture data. The investigation combined manual protocol inspection in Wireshark with automated packet analysis using Python and Scapy.
+
+The analysis successfully identified the principal Windows client as \texttt{10.2.28.88}, associated the endpoint with MAC address \texttt{00:19:d1:b2:4d:ad}, and correlated it with the hostname \texttt{DESKTOP-TEYQ2NR}. Network authentication and Windows account artifacts further associated the system with the account \texttt{brolf}, corresponding to the full name \textbf{Becka Rolf}. Kerberos, SAMR/DCERPC, and NBNS traffic provided additional supporting evidence.
+
+A Flask-based web application was developed to make the analysis accessible through a browser-based dashboard. The system demonstrates how raw packet captures can be transformed into structured forensic information and presented in a form that supports investigation and reporting.
+
+The project also emphasizes an important principle of digital forensics: individual observations should be correlated before drawing conclusions. The identified host, user, authentication activity, and network connections together provide a stronger reconstruction than any single packet or protocol artifact.
+
+Overall, the project provides a foundation for a more advanced automated network-forensics platform capable of timeline reconstruction, evidence integrity verification, threat-intelligence enrichment, and automated incident assessment.
+
+% ============================================================
+% REFERENCES
+% ============================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{wireshark}
+Wireshark Foundation,
+\textit{Wireshark User's Guide}.
+Available at: \url{https://www.wireshark.org/docs/wsug_html_chunked/}
+
+\bibitem{scapy}
+Scapy Project,
+\textit{Scapy Documentation}.
+Available at: \url{https://scapy.readthedocs.io/}
+
+\bibitem{flask}
+Pallets Projects,
+\textit{Flask Documentation}.
+Available at: \url{https://flask.palletsprojects.com/}
+
+\bibitem{rfc4120}
+C. Neuman, T. Yu, S. Hartman, and K. Raeburn,
+\textit{The Kerberos Network Authentication Service (V5)},
+RFC 4120, Internet Engineering Task Force, 2005.
+
+\bibitem{rfc4178}
+S. Melnikov and J. Johansson,
+\textit{The Simple and Protected GSS-API Negotiation Mechanism (SPNEGO)},
+RFC 4178, Internet Engineering Task Force, 2005.
+
+\bibitem{rfc1001}
+NetBIOS Working Group,
+\textit{Protocol Standard for a NetBIOS Service on a TCP/UDP Transport},
+RFC 1001, Internet Engineering Task Force, 1987.
+
+\bibitem{python}
+Python Software Foundation,
+\textit{Python Documentation}.
+Available at: \url{https://docs.python.org/3/}
+
+\end{thebibliography}
+
+\end{document}
+

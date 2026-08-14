@@ -1,0 +1,9 @@
+venv/
+.env
+__pycache__/
+*.pyc
+.vscode/
+*.log
+pcap/
+analyzer/uploads/
+output/scapy_analysis_output.txt.txt
